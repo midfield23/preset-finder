@@ -5,3 +5,5 @@ Licensed under the Apache License, Version 2.0. See the LICENSE file.
 
 This product includes the LUNA Builder SDK (vendor/luna.global.js),
 Copyright 2026 Universal Audio, Inc., licensed under the Apache License, Version 2.0.
+Its LICENSE and NOTICE are in vendor/LICENSE-luna-builder-sdk and
+vendor/NOTICE-luna-builder-sdk.
