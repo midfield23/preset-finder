@@ -175,6 +175,33 @@ let target: SlotRef | 'new' | undefined;
 let audition: Audition | undefined;
 let targetTrackId: string | undefined;
 
+// A session opened from a template may not answer for a while as it loads, and LUNA can report
+// one change more than once. So rebinds run one at a time, and a failed one is retried while a
+// session is open.
+let binding: Promise<void> = Promise.resolve();
+let bindFailures = 0;
+const BIND_RETRIES = 6;
+function rebind(): Promise<void> {
+  binding = binding.then(bindSession).then(
+    () => {
+      bindFailures = 0;
+    },
+    (e: unknown) => {
+      if (luna?.sessions.current() && bindFailures < BIND_RETRIES) {
+        bindFailures += 1;
+        whereEl.textContent = 'Opening session…';
+        console.warn('rebind failed, retrying', e);
+        setTimeout(() => void rebind(), 500 * bindFailures);
+      } else {
+        bindFailures = 0;
+        console.error('session', e);
+        say(`Could not read the session: ${e instanceof Error ? e.message : String(e)}`, 'err');
+      }
+    },
+  );
+  return binding;
+}
+
 async function bindSession(): Promise<void> {
   for (const off of sessionOffs) off();
   sessionOffs = [];
@@ -592,8 +619,8 @@ async function connect(): Promise<void> {
     else if (luna?.status.value === 'connected') summary();
   });
   await luna.sessions.ready();
-  luna.sessions.focused.onChange(() => void bindSession());
-  await bindSession();
+  luna.sessions.focused.onChange(() => void rebind());
+  await rebind();
   qEl.disabled = false;
   qEl.focus();
   await startIndex();
