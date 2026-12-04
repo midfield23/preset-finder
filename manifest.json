@@ -27,5 +27,6 @@
     ],
     "min_width": 320,
     "min_height": 260,
-    "icon": "icon.png"
+    "icon": "icon.png",
+    "screenshot": "docs/screenshot.png"
 }
